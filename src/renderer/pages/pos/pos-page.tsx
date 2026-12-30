@@ -92,13 +92,10 @@ export function PosPage() {
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return products.slice(0, 8);
-    return products
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) || p.internalCode.toLowerCase().includes(q),
-      )
-      .slice(0, 8);
+    if (!q) return products;
+    return products.filter(
+      (p) => p.name.toLowerCase().includes(q) || p.internalCode.toLowerCase().includes(q),
+    );
   }, [products, query]);
 
   const totals = useMemo(() => {

@@ -129,6 +129,8 @@ export function ProductsPage() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['products'] });
+      void queryClient.invalidateQueries({ queryKey: ['products-options'] });
+      void queryClient.invalidateQueries({ queryKey: ['pos-products'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       toast({ title: editing ? copy.updated : copy.created });
       setOpen(false);
@@ -141,6 +143,8 @@ export function ProductsPage() {
     mutationFn: async (id: string) => unwrapApi(await window.cleideApi.products.delete(id)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['products'] });
+      void queryClient.invalidateQueries({ queryKey: ['products-options'] });
+      void queryClient.invalidateQueries({ queryKey: ['pos-products'] });
       toast({ title: copy.removed });
       setDeleteId(null);
     },

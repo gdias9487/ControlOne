@@ -114,6 +114,7 @@ export function CreateProductDialog({ open, onOpenChange, onCreated }: CreatePro
       );
       void queryClient.invalidateQueries({ queryKey: ['products'] });
       void queryClient.invalidateQueries({ queryKey: ['products-options'] });
+      void queryClient.invalidateQueries({ queryKey: ['pos-products'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       toast({ title: copy.created });
       onOpenChange(false);

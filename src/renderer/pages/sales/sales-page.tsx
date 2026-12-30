@@ -168,7 +168,7 @@ export function SalesPage() {
       unwrapApi(
         await window.cleideApi.products.list({
           page: 1,
-          pageSize: 100,
+          pageSize: 200,
           sortBy: 'name',
           sortOrder: 'asc',
           status: 'ACTIVE',
@@ -1011,7 +1011,6 @@ export function SalesPage() {
                     <div className="space-y-1">
                       <Label className="md:hidden">{copy.saleLineLabel}</Label>
                       <ProductLineSelect
-                        products={products}
                         productId={line.productId}
                         productName={line.productName}
                         isAdHoc={line.isAdHoc}

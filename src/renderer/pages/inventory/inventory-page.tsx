@@ -124,7 +124,7 @@ export function InventoryPage() {
       unwrapApi(
         await window.cleideApi.products.list({
           page: 1,
-          pageSize: 100,
+          pageSize: 200,
           sortBy: 'name',
           sortOrder: 'asc',
           status: 'ACTIVE',

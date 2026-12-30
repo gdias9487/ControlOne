@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { PackagePlus, Plus, Search, X } from 'lucide-react';
-import type { ProductDto } from '@shared/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FieldErrorTip, invalidControlClass } from '@/components/ui/field-error';
-import { cn, formatCurrency } from '@/utils';
+import { cn, formatCurrency, unwrapApi } from '@/utils';
 import { useBusinessProfile } from '@/hooks/use-business-profile';
 
 export const NEW_PRODUCT_VALUE = '__new_product__';
@@ -15,7 +15,6 @@ export type ProductLineSelection =
   | { kind: 'newProduct' };
 
 interface ProductLineSelectProps {
-  products: ProductDto[];
   productId: string;
   productName: string;
   isAdHoc: boolean;
@@ -26,7 +25,6 @@ interface ProductLineSelectProps {
 }
 
 export function ProductLineSelect({
-  products,
   productId,
   productName,
   isAdHoc,
@@ -37,25 +35,45 @@ export function ProductLineSelect({
 }: ProductLineSelectProps) {
   const { copy } = useBusinessProfile();
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 180);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const { data, isFetching } = useQuery({
+    queryKey: ['products-options', debouncedQuery],
+    queryFn: async () =>
+      unwrapApi(
+        await window.cleideApi.products.list({
+          page: 1,
+          pageSize: 200,
+          sortBy: 'name',
+          sortOrder: 'asc',
+          status: 'ACTIVE',
+          search: debouncedQuery || undefined,
+        }),
+      ),
+    enabled: open,
+  });
+
+  const products = data?.items ?? [];
 
   const selectedLabel = isAdHoc
     ? productName
       ? `${productName} (avulso)`
       : ''
-    : products.find((p) => p.id === productId)?.name ?? '';
+    : productName;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = products.filter((p) => !disabledIds?.has(p.id) || p.id === productId);
-    if (!q) return list.slice(0, 12);
-    return list
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.internalCode.toLowerCase().includes(q),
-      )
-      .slice(0, 12);
+    if (!q) return list;
+    return list.filter(
+      (p) => p.name.toLowerCase().includes(q) || p.internalCode.toLowerCase().includes(q),
+    );
   }, [products, query, disabledIds, productId]);
 
   const exactMatch = useMemo(() => {
@@ -151,7 +169,7 @@ export function ProductLineSelect({
             </button>
           ))}
 
-          {filtered.length === 0 && !query.trim() ? (
+          {filtered.length === 0 && !query.trim() && !isFetching ? (
             <p className="px-3 py-2 text-sm text-muted-foreground">
               {copy.noneInSelect}
             </p>
